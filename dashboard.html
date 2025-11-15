@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | My Online College</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f0f2f5; }
+    header { text-align: center; margin-bottom: 30px; }
+    header button { padding: 8px 12px; border: none; background: #dc3545; color: white; border-radius: 5px; cursor: pointer; }
+    header button:hover { background: #c82333; }
+
+    .dashboard-section { margin-top: 20px; padding: 20px; background: #eef3f9; border-radius: 10px; }
+    .dashboard-section h3 { margin-bottom: 10px; }
+    .dashboard-section button { margin-top: 10px; padding: 8px 12px; border: none; background: #28a745; color: white; border-radius: 5px; cursor: pointer; }
+    .dashboard-section button:hover { background: #218838; }
+
+    .courseCard { border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin: 10px 0; background: #f9f9f9; }
+    .courseCard h5 { margin: 0 0 5px 0; }
+    .courseCard button { margin-top: 5px; padding: 6px 10px; border: none; background: #007bff; color: white; border-radius: 5px; cursor: pointer; }
+    .courseCard button:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>My Online College Dashboard</h1>
+    <p id="welcomeMessage"></p>
+    <p id="roleInfo"></p>
+    <button id="logoutBtn">Logout</button>
+  </header>
+
+  <main>
+    <!-- Teacher Dashboard -->
+    <div id="teacherDashboard" class="dashboard-section" style="display:none;">
+      <h3>👨‍🏫 Teacher Dashboard</h3>
+
+      <div id="uploadCourseSection">
+        <h4>Upload New Course</h4>
+        <form id="courseForm">
+          <input type="text" id="courseTitle" placeholder="Course Title" required>
+          <textarea id="courseDescription" placeholder="Course Description" required></textarea>
+          <input type="number" id="coursePrice" placeholder="Price (PKR)" required>
+          <button type="submit">Upload Course</button>
+        </form>
+      </div>
+
+      <div id="myCoursesTeacher">
+        <h4>My Uploaded Courses</h4>
+        <div id="teacherCoursesList">No courses uploaded yet.</div>
+      </div>
+
+      <div id="enrolledStudentsSection">
+        <h4>Enrolled Students</h4>
+        <div id="studentsList">No students enrolled yet.</div>
+      </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="studentDashboard" class="dashboard-section" style="display:none;">
+      <h3>🎓 Student Dashboard</h3>
+
+      <div id="coursesSection">
+        <h4>Available Courses</h4>
+        <div id="coursesList">No courses available yet.</div>
+      </div>
+
+      <div id="myCoursesSection">
+        <h4>My Enrolled Courses</h4>
+        <div id="myCoursesList">You haven't enrolled in any courses yet.</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const user = JSON.parse(localStorage.getItem("loggedInUser"));
+      if (!user) {
+        alert("Please login first!");
+        window.location.href = "login.html";
+        return;
+      }
+
+      // Welcome & role info
+      document.getElementById("welcomeMessage").innerText = `Welcome, ${user.username}!`;
+      document.getElementById("roleInfo").innerText = `Role: ${user.role.toUpperCase()}`;
+
+      const teacherDashboard = document.getElementById("teacherDashboard");
+      const studentDashboard = document.getElementById("studentDashboard");
+
+      // Logout
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.removeItem("loggedInUser");
+        alert("Logged out successfully!");
+        window.location.href = "login.html";
+      });
+
+      // --- Teacher Dashboard ---
+      if (user.role === "teacher") {
+        teacherDashboard.style.display = "block";
+        studentDashboard.style.display = "none";
+
+        const courseForm = document.getElementById("courseForm");
+
+        courseForm.addEventListener("submit", function(e){
+          e.preventDefault();
+          const title = document.getElementById("courseTitle").value.trim();
+          const description = document.getElementById("courseDescription").value.trim();
+          const price = parseFloat(document.getElementById("coursePrice").value);
+          if(!title || !description || isNaN(price)) {
+            alert("⚠️ Please fill out all fields correctly.");
+            return;
+          }
+          let courses = JSON.parse(localStorage.getItem("courses")) || [];
+          courses.push({
+            id: Date.now(),
+            title,
+            description,
+            price,
+            teacher: user.username,
+            teacherEmail: user.email
+          });
+          localStorage.setItem("courses", JSON.stringify(courses));
+          alert("✅ Course uploaded successfully!");
+          courseForm.reset();
+          displayTeacherCourses();
+          displayEnrolledStudents();
+        });
+
+        // Display Teacher Courses with Edit/Delete
+        function displayTeacherCourses(){
+          const courses = JSON.parse(localStorage.getItem("courses")) || [];
+          const myCourses = courses.filter(c => c.teacherEmail === user.email);
+          const list = document.getElementById("teacherCoursesList");
+          list.innerHTML = "";
+
+          if(myCourses.length === 0){
+            list.innerHTML = "No courses uploaded yet.";
+          } else {
+            myCourses.forEach(c => {
+              const div = document.createElement("div");
+              div.classList.add("courseCard");
+              div.innerHTML = `
+                <h5>${c.title}</h5>
+                <p>${c.description}</p>
+                <p><strong>Price:</strong> PKR ${c.price}</p>
+                <button onclick="editCourse(${c.id})">Edit</button>
+                <button onclick="deleteCourse(${c.id})">Delete</button>
+              `;
+              list.appendChild(div);
+            });
+          }
+        }
+
+        window.editCourse = function(courseId){
+          const courses = JSON.parse(localStorage.getItem("courses")) || [];
+          const course = courses.find(c => c.id === courseId);
+          if(!course) return alert("Course not found.");
+          const newTitle = prompt("Edit Title:", course.title);
+          const newDesc = prompt("Edit Description:", course.description);
+          const newPrice = parseFloat(prompt("Edit Price:", course.price));
+          if(newTitle && newDesc && !isNaN(newPrice)){
+            course.title = newTitle;
+            course.description = newDesc;
+            course.price = newPrice;
+            localStorage.setItem("courses", JSON.stringify(courses));
+            alert("✅ Course updated!");
+            displayTeacherCourses();
+          }
+        }
+
+        window.deleteCourse = function(courseId){
+          let courses = JSON.parse(localStorage.getItem("courses")) || [];
+          courses = courses.filter(c => c.id !== courseId);
+          localStorage.setItem("courses", JSON.stringify(courses));
+          alert("✅ Course deleted!");
+          displayTeacherCourses();
+        }
+
+        // Display Enrolled Students
+        function displayEnrolledStudents(){
+          const enrolled = JSON.parse(localStorage.getItem("enrolled")) || [];
+          const myStudents = enrolled.filter(e => e.teacher === user.username);
+          const studentsList = document.getElementById("studentsList");
+          studentsList.innerHTML = "";
+
+          if(myStudents.length === 0){
+            studentsList.innerHTML = "No students enrolled yet.";
+          } else {
+            myStudents.forEach(s => {
+              const div = document.createElement("div");
+              div.innerHTML = `<p>${s.studentName} enrolled in "${s.courseTitle}"</p>`;
+              studentsList.appendChild(div);
+            });
+          }
+        }
+
+        displayTeacherCourses();
+        displayEnrolledStudents();
+      }
+
+      // --- Student Dashboard ---
+      if(user.role === "student"){
+        studentDashboard.style.display = "block";
+        teacherDashboard.style.display = "none";
+
+        // Display available courses
+        function displayCourses(){
+          const coursesList = document.getElementById("coursesList");
+          const courses = JSON.parse(localStorage.getItem("courses")) || [];
+          coursesList.innerHTML = "";
+
+          if(courses.length === 0){
+            coursesList.innerHTML = "<p>No courses available yet.</p>";
+          } else {
+            courses.forEach(course => {
+              const div = document.createElement("div");
+              div.classList.add("courseCard");
+              div.innerHTML = `
+                <h5>${course.title}</h5>
+                <p>${course.description}</p>
+                <p><strong>Price:</strong> PKR ${course.price}</p>
+                <p><strong>Teacher:</strong> ${course.teacher}</p>
+                <button onclick="enrollCourse(${course.id})">Enroll / Hire</button>
+              `;
+              coursesList.appendChild(div);
+            });
+          }
+        }
+
+        window.enrollCourse = function(courseId){
+          const courses = JSON.parse(localStorage.getItem("courses")) || [];
+          const course = courses.find(c => c.id === courseId);
+          if(!course) return alert("Course not found.");
+          let enrolled = JSON.parse(localStorage.getItem("enrolled")) || [];
+          if(enrolled.some(e => e.courseId === courseId && e.studentEmail === user.email)){
+            return alert("You are already enrolled in this course.");
+          }
+          enrolled.push({
+            courseId: course.id,
+            courseTitle: course.title,
+            teacher: course.teacher,
+            studentEmail: user.email,
+            studentName: user.username
+          });
+          localStorage.setItem("enrolled", JSON.stringify(enrolled));
+          alert(`✅ You are now enrolled in "${course.title}"!`);
+          displayMyCourses();
+        }
+
+        // Display my enrolled courses
+        function displayMyCourses(){
+          const myCoursesList = document.getElementById("myCoursesList");
+          const enrolled = JSON.parse(localStorage.getItem("enrolled")) || [];
+          const myCourses = enrolled.filter(e => e.studentEmail === user.email);
+          myCoursesList.innerHTML = "";
+          if(myCourses.length === 0){
+            myCoursesList.innerHTML = "You haven't enrolled in any courses yet.";
+          } else {
+            myCourses.forEach(c => {
+              const div = document.createElement("div");
+              div.classList.add("courseCard");
+              div.innerHTML = `
+                <p>"${c.courseTitle}" by ${c.teacher}</p>
+                <button onclick="unenroll(${c.courseId})">Unenroll</button>
+              `;
+              myCoursesList.appendChild(div);
+            });
+          }
+        }
+
+        window.unenroll = function(courseId){
+          let enrolled = JSON.parse(localStorage.getItem("enrolled")) || [];
+          enrolled = enrolled.filter(e => !(e.courseId === courseId && e.studentEmail === user.email));
+          localStorage.setItem("enrolled", JSON.stringify(enrolled));
+          alert("✅ You have unenrolled from the course.");
+          displayMyCourses();
+        }
+
+        displayCourses();
+        displayMyCourses();
+      }
+    });
+  </script>
+</body>
+</html>

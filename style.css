@@ -1,0 +1,431 @@
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+/* Navbar */
+header {
+  background-color: #003366;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+
+}
+.logo {
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 20px;
+}
+nav a {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+}
+nav a:hover, nav a.active {
+  text-decoration: underline;
+}
+
+/* Hero */
+.hero {
+  background: linear-gradient(rgba(0,0,50,0.6), rgba(0,0,50,0.6)), url('https://source.unsplash.com/1600x600/?college,campus');
+  background-size: cover;
+  color: white;
+  text-align: center;
+  padding: 120px 20px;
+}
+.hero h2 {
+  font-size: 2.5rem;
+  margin-bottom: 15px;
+}
+.hero p {
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+}
+.hero button {
+  background-color: #ffcc00;
+  color: #003366;
+  padding: 10px 20px;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: 5px;
+}
+.hero button:hover {
+  background-color: #ffd633;
+}
+
+/* Footer */
+footer {
+  background-color: #003366;
+  color: white;
+  text-align: center;
+  padding: 15px;
+  margin-top: 50px;
+}
+
+.page-content {
+  padding: 50px 20px;
+  max-width: 1000px;
+  margin: auto;
+}
+
+.page-content h2 {
+  text-align: center;
+  color: #003366;
+  margin-bottom: 30px;
+}
+
+/* Department Cards */
+.departments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+.card {
+  background: #f9f9f9;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.card h3 {
+  color: #003366;
+  margin-bottom: 10px;
+}
+
+/* News Items */
+.news-item {
+  background: #f2f2f2;
+  padding: 15px 20px;
+  margin-bottom: 20px;
+  border-left: 5px solid #003366;
+}
+.news-item h3 {
+  color: #003366;
+  margin-bottom: 5px;
+}
+
+/* Contact Page */
+.contact-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin-top: 30px;
+}
+form {
+  flex: 1;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+form input, form textarea {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+form button {
+  background-color: #003366;
+  color: white;
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+form button:hover {
+  background-color: #004b8e;
+}
+.contact-info {
+  flex: 1;
+  min-width: 250px;
+}
+
+
+/* ============================= */
+/* 📱 RESPONSIVE DESIGN SECTION */
+/* ============================= */
+
+/* For Tablets and Smaller Screens */
+@media (max-width: 992px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 20px;
+  }
+
+  nav ul {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .hero h2 {
+    font-size: 2rem;
+  }
+  .hero p {
+    font-size: 1rem;
+  }
+
+  .departments-grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}
+
+/* For Mobile Screens */
+@media (max-width: 600px) {
+  header {
+    padding: 10px;
+  }
+
+  .logo {
+    font-size: 1.4rem;
+  }
+
+  nav ul {
+    display: none; /* hide menu initially on small screen */
+    flex-direction: column;
+    width: 100%;
+    background-color: #003366;
+    padding: 10px;
+  }
+
+  nav ul.show {
+    display: flex;
+  }
+
+  .menu-btn {
+    display: block;
+    background: none;
+    border: 2px solid white;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-left: auto;
+  }
+
+  .hero {
+    padding: 80px 10px;
+  }
+
+  .hero h2 {
+    font-size: 1.6rem;
+  }
+
+  .hero p {
+    font-size: 0.9rem;
+  }
+
+  .contact-container {
+    flex-direction: column;
+  }
+
+  footer {
+    font-size: 0.9rem;
+  }
+}
+
+
+/* ========================= */
+/* 📸 GALLERY PAGE STYLES */
+/* ========================= */
+
+.gallery-container {
+  padding: 60px 20px;
+  max-width: 1200px;
+  margin: auto;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.gallery-grid img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.gallery-grid img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Optional: Lightbox popup effect */
+.lightbox {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.lightbox img {
+  max-width: 90%;
+  max-height: 80%;
+  border-radius: 10px;
+}
+
+.lightbox.show {
+  visibility: visible;
+  opacity: 1;
+  z-index: 1000;
+}
+
+
+/* ========================= */
+/* 🔷 ACTIVE NAV LINK STYLE */
+/* ========================= */
+nav ul li a.active {
+  background-color: white;
+  color: #003366;
+  border-radius: 5px;
+  padding: 6px 12px;
+  font-weight: bold;
+}
+
+/* ===================== */
+/* ✉️ CONTACT FORM STYLE */
+/* ===================== */
+form {
+  background: #f4f4f4;
+  padding: 30px;
+  border-radius: 10px;
+  max-width: 600px;
+  margin: auto;
+}
+
+form label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 6px;
+  color: #003366;
+}
+
+form input,
+form textarea {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+
+form button {
+  background-color: #003366;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+form button:hover {
+  background-color: #0055cc;
+}
+
+
+
+.dashboard-container {
+  max-width: 600px;
+  margin: 100px auto;
+  text-align: center;
+  background: #f7f7f7;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+.dashboard-buttons button {
+  padding: 10px 20px;
+  margin-top: 20px;
+  border: none;
+  background: #007bff;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.dashboard-buttons button:hover {
+  background: #0056b3;
+}
+
+
+.dashboard-section {
+  margin-top: 20px;
+  padding: 15px;
+  background: #eef3f9;
+  border-radius: 10px;
+}
+
+.dashboard-section h3 {
+  margin-bottom: 10px;
+}
+
+.dashboard-section button {
+  display: block;
+  margin: 10px auto;
+  padding: 10px 15px;
+  border: none;
+  background: #28a745;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.dashboard-section button:hover {
+  background: #218838;
+}
+
+
+.courseCard {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  margin: 10px 0;
+  background: #f9f9f9;
+}
+
+.courseCard h5 {
+  margin: 0 0 5px 0;
+}
+
+.courseCard button {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: none;
+  background: #007bff;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.courseCard button:hover {
+  background: #0056b3;
+}
